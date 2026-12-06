@@ -36,23 +36,42 @@ from scipy import stats
 
 
 def calculate_mean(file_path: str) -> float:
-    # Write here your code
-    pass
+    # Llegim el CSV i agafem la columna de notes
+    grades = pd.read_csv(file_path)["Calificaciones"]
+    # Mitjana: suma de les notes / nombre de notes
+    return float(grades.mean())
 
 
-def calculate_mean(file_path: str) -> float:
-    # Write here your code
-    pass
+def calculate_variance(file_path: str) -> float:
+    grades = pd.read_csv(file_path)["Calificaciones"]
+    # Variància: com d'escampades estan les notes respecte a la mitjana
+    return float(grades.var())
 
 
 def calculate_skewness(file_path: str) -> float:
-    # Write here your code
-    pass
+    grades = pd.read_csv(file_path)["Calificaciones"]
+    # Asimetria (tercer moment): si la distribució "s'estira"
+    # més cap a l'esquerra (negativa) o cap a la dreta (positiva)
+    return float(stats.skew(grades))
 
 
 def calculate_kurtosis(file_path: str) -> float:
-    # Write here your code
-    pass
+    grades = pd.read_csv(file_path)["Calificaciones"]
+    # Curtosi (quart moment): com de punxeguda o aplanada és
+    # la distribució comparada amb una campana normal
+    return float(stats.kurtosis(grades))
+
+
+if __name__ == "__main__":
+    current_dir = Path(__file__).parent
+    file_path = current_dir / "data/calificaciones.csv"
+
+    mean = calculate_mean(file_path)
+    variance = calculate_variance(file_path)
+    skewness = calculate_skewness(file_path)
+    kurtosis = calculate_kurtosis(file_path)
+    print(f"Media: {mean}, Varianza: {variance}, "
+          f"Asimetría: {skewness}, Curtosis: {kurtosis}")
 
 
 # Para probar el código, descomenta las siguientes líneas
