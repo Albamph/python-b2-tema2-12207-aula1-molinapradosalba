@@ -47,23 +47,60 @@ import numpy as np
 
 
 def read_csv(filepath):
-    # Write here your code
-    pass
+    return pd.read_csv(filepath)
 
 
 def clean_dataframe(df):
-    # Write here your code
-    pass
+    # Treballem amb una còpia per no modificar l'original
+    df = df.copy()
+
+    # Substituïm els textos que volen dir "no hi ha dada" per NaN
+    invalid_values = ["Null", "-", "NA", "na"]
+    df = df.replace(invalid_values, np.nan)
+    # Els textos buits o només amb espais també passen a NaN
+    df = df.replace(r"^\s*$", np.nan, regex=True)
+
+    # Convertim a número totes les columnes menys la primera (el nom).
+    # errors="coerce": si alguna cosa no és un número, posa NaN
+    for column in df.columns[1:]:
+        df[column] = pd.to_numeric(df[column], errors="coerce")
+    return df
 
 
-def dropna_specific_row_in_column(df, column_name):
-    # Write here your code
-    pass
+def dropna_specific_row_in_column(df, column_name: str):
+    # Eliminem les files que tenen NaN en aquesta columna
+    return df.dropna(subset=[column_name])
 
 
-def fillna_method(df, column_name, fill_method="ffill", fill_value=None, limit=1):
-    # Write here your code
-    pass
+def fillna_method(df, column_name, fill_method="ffill", fill_value=None,
+                  limit=1):
+    df = df.copy()
+
+    if fill_method == "ffill":
+        # Omple cada buit amb el valor de la fila anterior,
+        # com a màxim 'limit' buits seguits
+        df[column_name] = df[column_name].ffill(limit=limit)
+
+    elif fill_method == "mean":
+        # Si no ens donen un valor concret, fem servir la mitjana
+        if fill_value is None:
+            fill_value = df[column_name].mean()
+        df[column_name] = df[column_name].fillna(fill_value)
+
+    return df
+
+
+if __name__ == "__main__":
+    file_path = Path(__file__).parent / "data/grades_na.csv"
+    dataframe = read_csv(file_path)
+    print(dataframe.head())
+
+    dataframe = clean_dataframe(dataframe)
+    dataframe = dropna_specific_row_in_column(dataframe, "Name")
+    dataframe = fillna_method(dataframe, "Hindi", fill_method="ffill",
+                              limit=1)
+    dataframe = fillna_method(dataframe, "Maths", fill_method="mean")
+    print(dataframe.head())
 
 
 # Para probar el código, descomenta las siguientes líneas y asegúrate de que el path al archivo sea correcto
