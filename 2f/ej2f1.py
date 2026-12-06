@@ -50,18 +50,50 @@ from pandas.core.frame import DataFrame
 
 
 def create_histograms(df: DataFrame, features: List[str]) -> Figure:
-    # Write here your code
-    pass
+    # Graella de gràfics: 3 per fila, i tantes files com calguin
+    n_cols = 3
+    n_rows = (len(features) + n_cols - 1) // n_cols
+    fig, axes = plt.subplots(n_rows, n_cols, figsize=(15, 4 * n_rows))
+    axes = axes.flatten()  # passem la graella a una llista simple
+
+    # Un histograma per característica, amb un color per classe de vi
+    for ax, feature in zip(axes, features):
+        sns.histplot(data=df, x=feature, hue="target", kde=True, ax=ax)
+        ax.set_title(f"Histogram of {feature}")
+
+    # Amaguem els requadres que sobrin
+    for ax in axes[len(features):]:
+        ax.set_visible(False)
+
+    fig.tight_layout()
+    return fig
 
 
 def save_img_pickle(fig: Figure, filename: str) -> None:
-    # Write here your code
-    pass
+    # "wb" = escriure en mode binari (Pickle guarda bytes, no text)
+    with open(filename, "wb") as file:
+        pickle.dump(fig, file)
 
 
 def load_and_display_figure(filename: str) -> Figure:
-    # Write here your code
-    pass
+    # "rb" = llegir en mode binari
+    with open(filename, "rb") as file:
+        fig = pickle.load(file)
+    return fig
+
+
+if __name__ == "__main__":
+    wine = load_wine()
+    df_wine = pd.DataFrame(data=wine.data, columns=wine.feature_names)
+    df_wine["target"] = pd.Categorical.from_codes(wine.target,
+                                                  wine.target_names)
+
+    fig_histograms = create_histograms(df_wine, df_wine.columns[:6])
+    save_img_pickle(fig_histograms, "data/histograms_wine.pickle")
+    print("Figure saved")
+
+    load_and_display_figure("data/histograms_wine.pickle")
+    plt.show()
 
 
 # Para probar el código, descomenta las siguientes líneas
