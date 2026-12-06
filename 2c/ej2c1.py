@@ -32,21 +32,55 @@ Salida Esperada:
 
 from pathlib import Path
 from typing import List, Union, Optional
+
 import pandas as pd
 
 
 def select_rows_and_columns(
-    df: pd.DataFrame, columns: Union[List[str], List[int]], rows: Optional[slice] = None
+    df: pd.DataFrame,
+    columns: Union[List[str], List[int]],
+    rows: Optional[slice] = None
 ) -> pd.DataFrame:
-    # Write here your code
-    pass
+    # Si no ens diuen quines files, les agafem totes
+    # (slice(None) equival a escriure ':')
+    if rows is None:
+        rows = slice(None)
+
+    # Columnes per posició, p. ex. [0, 1, 3] -> Name, Hindi, Science
+    if all(isinstance(col, int) for col in columns):
+        return df.iloc[rows, columns]
+
+    # Columnes pel nom, p. ex. ["Name", "Maths", "History"]
+    return df.iloc[rows][columns]
 
 
 def select_rows_with_conditions(
     df: pd.DataFrame, conditions: Union[str, List[str]]
 ) -> pd.DataFrame:
-    # Write here your code
-    pass
+    # Una sola condició ("English > 50") -> la posem en una llista
+    if isinstance(conditions, str):
+        conditions = [conditions]
+
+    # Les unim totes amb "and":
+    # "(English > 50) and (Maths >= 60) and (Geography > 55)"
+    query = " and ".join(f"({condition})" for condition in conditions)
+    return df.query(query)
+
+
+if __name__ == "__main__":
+    file_path = Path(__file__).parent / "data/grades.csv"
+    df_grades = pd.read_csv(file_path)
+    print(df_grades.head())
+
+    selected = select_rows_and_columns(
+        df_grades, ["Name", "Maths", "History"], rows=slice(5, 10)
+    )
+    print(selected)
+
+    filtered = select_rows_with_conditions(
+        df_grades, ["English > 50", "Maths >= 60", "Geography > 55"]
+    )
+    print(filtered.head())
 
 
 # Para probar el código, descomenta las siguientes líneas y asegúrate de tener un archivo CSV 'data/grades.csv'
