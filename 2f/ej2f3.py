@@ -45,19 +45,58 @@ import pandas as pd
 from typing import Tuple, Dict, Any
 
 
-def df_to_json(df: pd.DataFrame, filename: str) -> Tuple[pd.DataFrame, Dict[str, Any]]:
-    # Write here your code
-    pass
+def df_to_json(df: pd.DataFrame,
+               filename: str) -> Tuple[pd.DataFrame, Dict[str, Any]]:
+    # Paràmetres: un registre (fila) per línia
+    params = {"orient": "records", "lines": True}
+
+    # Guardem i tornem a llegir amb els mateixos paràmetres
+    df.to_json(filename, **params)
+    df_loaded = pd.read_json(filename, **params)
+    return df_loaded, params
 
 
-def df_to_csv(df: pd.DataFrame, filename: str) -> Tuple[pd.DataFrame, Dict[str, Any]]:
-    # Write here your code
-    pass
+def df_to_csv(df: pd.DataFrame,
+              filename: str) -> Tuple[pd.DataFrame, Dict[str, Any]]:
+    # Paràmetres de lectura: punt i coma, sense capçalera, UTF-8
+    params = {"sep": ";", "header": None, "encoding": "utf-8"}
+
+    # Escrivim sense capçalera ni índex, perquè quan el llegim
+    # amb header=None la primera fila ja siguin dades
+    df.to_csv(filename, sep=params["sep"], header=False, index=False,
+              encoding=params["encoding"])
+    df_loaded = pd.read_csv(filename, **params)
+    return df_loaded, params
 
 
-def df_to_excel(df: pd.DataFrame, filename: str) -> Tuple[pd.DataFrame, Dict[str, Any]]:
-    # Write here your code
-    pass
+def df_to_excel(df: pd.DataFrame,
+                filename: str) -> Tuple[pd.DataFrame, Dict[str, Any]]:
+    # Paràmetres: nom del full de l'Excel
+    params = {"sheet_name": "Pandas to Excel"}
+
+    # Guardem sense l'índex i tornem a llegir el mateix full
+    df.to_excel(filename, index=False, **params)
+    df_loaded = pd.read_excel(filename, **params)
+    return df_loaded, params
+
+
+if __name__ == "__main__":
+    current_dir = Path(__file__).parent
+    df_sales = pd.read_csv(current_dir / "data/sales.csv")
+
+    df_from_json, used_params = df_to_json(
+        df_sales, current_dir / "data/df_to_json_sales.json"
+    )
+    df_from_csv, used_params_csv = df_to_csv(
+        df_sales, current_dir / "data/df_to_csv_sales.csv"
+    )
+    df_from_excel, used_params_excel = df_to_excel(
+        df_sales, current_dir / "data/sales.xlsx"
+    )
+
+    print(df_from_json.head(), used_params)
+    print(df_from_csv.head(), used_params_csv)
+    print(df_from_excel.head(), used_params_excel)
 
 
 # Para probar el código, descomenta las siguientes líneas
