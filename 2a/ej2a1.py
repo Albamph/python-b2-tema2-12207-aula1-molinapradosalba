@@ -24,12 +24,16 @@ import numpy as np
 
 
 def simulate_dice_rolls(number: int) -> dict:
+    # Tirem el dau 'number' vegades: nombres de l'1 al 6
     rolls = np.random.randint(1, 7, size=number)
-    
+
+    # Freqüència relativa de cada cara
     return {
-        face: float(np.sum(rolls == face) / number) 
-        for face in range(1,7)
+        face: float(np.sum(rolls == face) / number)
+        for face in range(1, 7)
     }
+
+
 if __name__ == "__main__":
     result = simulate_dice_rolls(10000)
     for face, freq in result.items():
