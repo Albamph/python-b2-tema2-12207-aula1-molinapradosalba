@@ -35,18 +35,54 @@ from sklearn.preprocessing import StandardScaler
 
 
 def prepare_data_for_pca(file_path: str) -> pd.DataFrame:
-    # Write here your code
-    pass
+    # Saltem les 14 primeres línies (descripcions de les columnes):
+    # la línia 14 passa a ser la capçalera
+    df = pd.read_csv(file_path, skiprows=14)
+
+    # Traiem MEDV (preu de l'habitatge): és la variable objectiu,
+    # no una característica per analitzar
+    df = df.drop(columns=["MEDV"])
+
+    # Ens quedem només amb les columnes numèriques
+    return df.select_dtypes(include="number")
 
 
 def perform_pca(data: pd.DataFrame, n_components: int) -> PCA:
-    # Write here your code
-    pass
+    # Estandarditzem: cada columna amb mitjana 0 i desviació 1.
+    # Si no, les columnes amb números grans (com TAX, ~300)
+    # dominarien sobre les petites (com NOX, ~0,5)
+    scaled_data = StandardScaler().fit_transform(data)
+
+    # Creem el PCA i l'ajustem a les dades
+    pca = PCA(n_components=n_components)
+    pca.fit(scaled_data)
+    return pca
 
 
 def plot_pca_results(pca: PCA) -> tuple:
-    # Write here your code
-    pass
+    # Proporció de la informació que recull cada component
+    variance = pca.explained_variance_ratio_
+    components = [f"PC{i + 1}" for i in range(len(variance))]
+
+    fig, ax = plt.subplots(figsize=(8, 5))
+    # Barres: variància de cada component
+    ax.bar(components, variance, label="Individual")
+    # Línia: variància acumulada (PC1, PC1+PC2, ...)
+    ax.plot(components, variance.cumsum(), color="red", marker="o",
+            label="Cumulative")
+    ax.set_title("Explained variance by principal component")
+    ax.set_xlabel("Principal component")
+    ax.set_ylabel("Explained variance ratio")
+    ax.legend()
+    plt.show()
+    return fig, ax
+
+
+if __name__ == "__main__":
+    file_path = Path(__file__).parent / "data/housing.csv"
+    dataset = prepare_data_for_pca(file_path)
+    pca = perform_pca(dataset, 4)
+    _, _ = plot_pca_results(pca)
 
 
 # Para probar el código, descomenta las siguientes líneas
