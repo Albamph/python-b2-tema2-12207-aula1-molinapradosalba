@@ -42,25 +42,63 @@ Salida esperada:
     - Un DataFrame de Pandas con los datos de la tabla que coincide con el texto proporcionado, si existe.
 """
 
+from io import StringIO
+
 import pandas as pd
+import requests
 import typing as t
 
 
-def read_population_data(url: str, match_text: str = None) -> t.List[pd.DataFrame]:
-    # Write here your code
-    pass
+def read_population_data(url: str,
+                         match_text: str = None) -> t.List[pd.DataFrame]:
+    # Ens presentem amb un User-Agent: la Wikipedia bloqueja
+    # les peticions que no en porten
+    headers = {"User-Agent": "Mozilla/5.0 (UOC Python exercise)"}
+    response = requests.get(url, headers=headers, timeout=30)
+    response.raise_for_status()  # si hi ha error (403, 404...), avisa
+
+    # read_html llegeix totes les taules HTML i en retorna una llista
+    return pd.read_html(
+        StringIO(response.text),
+        # Si hi ha text a buscar, només les taules que el contenen;
+        # ".+" vol dir "qualsevol text" (és a dir, totes)
+        match=match_text if match_text else ".+",
+        # Només les taules amb class="wikitable"
+        attrs={"class": "wikitable"},
+        # Aquests textos es converteixen en valors buits (NaN)
+        na_values=["—", "–", "-", "None"],
+    )
 
 
 def get_table_by_string_match(
     tables: t.List[pd.DataFrame], match_text: str
 ) -> t.Union[pd.DataFrame, None]:
-    # Write here your code
-    pass
+    # Recorrem les taules i retornem la primera que contingui el text
+    for table in tables:
+        if match_text in table.to_string():
+            return table
+    # Si no l'hem trobat a cap taula
+    return None
 
 
 def count_tables(tables: t.List[pd.DataFrame]) -> int:
-    # Write here your code
-    pass
+    # El nombre de taules és la longitud de la llista
+    return len(tables)
+
+
+if __name__ == "__main__":
+    url = ("https://en.wikipedia.org/wiki/"
+           "List_of_countries_and_dependencies_by_population")
+    tables = read_population_data(url)
+    print("Número de tablas en la página: ", count_tables(tables))
+
+    selected_table = get_table_by_string_match(tables, "Spain")
+    if selected_table is not None:
+        print("Registros en la tabla: ", len(selected_table))
+        print("Nombres de columnas: ", list(selected_table.columns))
+        print(selected_table)
+    else:
+        print("No se encontró la tabla con el texto proporcionado.")
 
 
 # Para probar el código, descomenta las siguientes líneas
