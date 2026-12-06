@@ -42,18 +42,48 @@ import numpy as np
 
 
 def read_csv_basic(file_path: str) -> pd.DataFrame:
-    # Write here your code
-    pass
+    return pd.read_csv(file_path)
 
 
 def custom_dataframe_describe(df: pd.DataFrame) -> pd.DataFrame:
-    # Write here your code
-    pass
+    # Ens quedem només amb les columnes numèriques
+    # (traiem 'Name', que és text)
+    numeric_df = df.select_dtypes(include=np.number)
+
+    # Calculem cada estadística per a totes les columnes alhora.
+    # Cada resultat és una Series: un valor per assignatura
+    statistics = {
+        "count": numeric_df.count(),          # quantes notes hi ha
+        "mean": numeric_df.mean(),            # mitjana
+        "median": numeric_df.median(),        # mediana (valor del mig)
+        "std": numeric_df.std(),              # desviació estàndard
+        "min": numeric_df.min(),              # nota mínima
+        "25%": numeric_df.quantile(0.25),     # primer quartil
+        "50%": numeric_df.quantile(0.50),     # segon quartil (= mediana)
+        "75%": numeric_df.quantile(0.75),     # tercer quartil
+        "max": numeric_df.max(),              # nota màxima
+    }
+
+    # pd.DataFrame(statistics) posa les estadístiques com a columnes;
+    # amb .T (transposar) les passem a files, com fa describe().
+    # astype(float) fa que tots els valors siguin decimals
+    return pd.DataFrame(statistics).T.astype(float)
 
 
 def pandas_dataframe_describe(df: pd.DataFrame) -> pd.DataFrame:
-    # Write here your code
-    pass
+    # describe() calcula automàticament les estadístiques principals
+    return df.describe()
+
+
+if __name__ == "__main__":
+    file_path = Path(__file__).parent / "data/grades.csv"
+    df = read_csv_basic(file_path)
+
+    print("=== Estadístiques personalitzades ===")
+    print(custom_dataframe_describe(df))
+
+    print("=== describe() de pandas ===")
+    print(pandas_dataframe_describe(df))
 
 
 # Para probar el código, descomenta las siguientes líneas
