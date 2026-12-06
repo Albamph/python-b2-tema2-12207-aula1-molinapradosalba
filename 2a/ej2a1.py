@@ -24,8 +24,16 @@ import numpy as np
 
 
 def simulate_dice_rolls(number: int) -> dict:
-    # Write here your code
-    pass
+    rolls = np.random.randint(1, 7, size=number)
+    
+    return {
+        face: float(np.sum(rolls == face) / number) 
+        for face in range(1,7)
+    }
+if __name__ == "__main__":
+    result = simulate_dice_rolls(10000)
+    for face, freq in result.items():
+        print(f"Cara {face}: {freq:.3f}")
 
 
 # Si quieres probar tu código, descomenta las siguientes líneas y ejecuta el script
