@@ -28,8 +28,8 @@ def create_and_modify_meshgrid(
     # Creem els valors dels eixos x i y.
     # np.arange no inclou el final, per això sumem 'step' a 'end'
     # (així, de -5 a 5 obtenim -5, -4, ..., 4, 5)
-    x = np.arange(start, end + step, step)
-    y = np.arange(start, end + step, step)
+    x = np.arange(start, end + 1, step)
+    y = np.arange(start, end + 1, step)
 
     # meshgrid crea la graella: X té les coordenades x de cada punt
     # i Y les coordenades y
