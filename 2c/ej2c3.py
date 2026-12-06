@@ -48,38 +48,60 @@ import pandas as pd
 
 
 def read_csv_basic(file_path):
-    # Write here your code
-    pass
+    return pd.read_csv(file_path)
 
 
 def stack_dataframe(df):
-    # Write here your code
-    pass
+    # Fem servir l'ID del producte com a índex i "apilem" les columnes:
+    # cada valor passa a ser una fila (ID, nom de columna) -> valor.
+    # El resultat és una Series
+    return df.set_index("Product ID").stack()
 
 
 def unstack_dataframe(df_stacked):
-    # Write here your code
-    pass
+    # Fa el contrari de stack: torna a posar les columnes com a columnes
+    return df_stacked.unstack()
 
 
 def pivot_dataframe(df):
-    # Write here your code
-    pass
+    # Una fila per producte, una columna per categoria
+    # i el preu a la casella corresponent
+    return df.pivot(index="Product ID", columns="Category", values="Price")
 
 
 def melt_dataframe(df):
-    # Write here your code
-    pass
+    # Format "llarg": les columnes Price i Rating es converteixen en files.
+    # Cada fila diu: producte, quin atribut és i quin valor té
+    return df.melt(
+        id_vars=["Product ID", "Product Name"],
+        value_vars=["Price", "Rating"],
+        var_name="Attribute",
+        value_name="Value",
+    )
 
 
 def transpose_dataframe(df):
-    # Write here your code
-    pass
+    # Intercanvia files i columnes
+    return df.T
 
 
 def show_dataframe(nombre, df):
-    # Write here your code
-    pass
+    # Mostra el nom de la transformació i les primeres files
+    print(f"\n=== {nombre} ===")
+    print(df.head())
+
+
+if __name__ == "__main__":
+    file_path = Path(__file__).parent / "data/products.csv"
+    df = read_csv_basic(file_path)
+    show_dataframe("Original", df)
+
+    df_stacked = stack_dataframe(df)
+    show_dataframe("Stack", df_stacked)
+    show_dataframe("Unstack", unstack_dataframe(df_stacked))
+    show_dataframe("Pivot", pivot_dataframe(df))
+    show_dataframe("Melt", melt_dataframe(df))
+    show_dataframe("Transpose", transpose_dataframe(df))
 
 
 # # Para probar el código, descomenta las siguientes líneas
