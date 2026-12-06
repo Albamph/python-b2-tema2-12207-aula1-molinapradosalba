@@ -40,27 +40,74 @@ from sklearn.metrics import accuracy_score, classification_report
 
 
 def prepare_data(file_path: str) -> Tuple:
-    # Write here your code
-    pass
+    df = pd.read_csv(file_path)
+
+    # X = les mesures de la flor (totes les columnes menys 'target')
+    X = df.drop(columns=["target"])
+    # y = l'espècie que volem predir
+    y = df["target"]
+
+    # 80% per entrenar, 20% per comprovar.
+    # random_state fa que la divisió sigui sempre la mateixa
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42
+    )
+    return X_train, X_test, y_train, y_test
 
 
 def perform_svm_classification(X_test, y_test, clf) -> Tuple[float, str]:
-    # Write here your code
-    pass
+    # El model prediu l'espècie de les flors de prova
+    y_pred = clf.predict(X_test)
+
+    # Exactitud: proporció de prediccions encertades (de 0 a 1)
+    accuracy = accuracy_score(y_test, y_pred)
+
+    # Informe amb precisió, recall i F1 per a cada espècie
+    report = classification_report(
+        y_test, y_pred, target_names=list(target_names.values())
+    )
+    return float(accuracy), report
 
 
 def train_svm_classifier(X_train, y_train) -> SVC:
-    # Write here your code
-    pass
+    # Creem una SVM amb nucli lineal i l'entrenem
+    clf = SVC(kernel="linear")
+    clf.fit(X_train, y_train)
+    return clf
 
 
-def predict_species(clf: SVC, features: List[float], feature_names: List[str]) -> str:
-    # Write here your code
-    pass
+def predict_species(clf: SVC, features: List[float],
+                    feature_names: List[str]) -> str:
+    # Fem un DataFrame d'una sola fila amb els mateixos noms de columna
+    # que les dades d'entrenament
+    sample = pd.DataFrame([features], columns=feature_names)
+
+    # predict retorna una llista; agafem el primer (i únic) resultat
+    prediction = clf.predict(sample)[0]
+
+    # Convertim el número (0, 1, 2) en el nom de l'espècie
+    return target_names[int(prediction)]
 
 
 target_names = {0: "Iris Setosa", 1: "Iris Versicolor", 2: "Iris Virginica"}
 
+
+if __name__ == "__main__":
+    current_dir = Path(__file__).parent
+    file_path = current_dir / "data/iris_dataset.csv"
+
+    X_train, X_test, y_train, y_test = prepare_data(file_path)
+    clf = train_svm_classifier(X_train, y_train)
+
+    accuracy, report = perform_svm_classification(X_test, y_test, clf)
+    print(f"Accuracy: {accuracy}")
+    print(report)
+
+    feature_names = ["sepal length (cm)", "sepal width (cm)",
+                     "petal length (cm)", "petal width (cm)"]
+    species = predict_species(clf, [5.1, 3.5, 1.4, 0.2], feature_names)
+    print(f"Especie predicha: {species}")
+    
 # Para probar el código, descomenta este código
 # if __name__ == "__main__":
 #     current_dir = Path(__file__).parent
