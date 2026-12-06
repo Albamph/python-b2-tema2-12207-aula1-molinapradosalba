@@ -35,18 +35,49 @@ from sklearn.metrics import r2_score, mean_squared_error
 
 
 def prepare_data_for_regression(file_path: str) -> Tuple:
-    # Write here your code
-    pass
+    # Llegim el CSV saltant les 14 línies de descripció
+    data = pd.read_csv(file_path, skiprows=14)
+
+    # X = característiques, y = preu (MEDV)
+    X = data.drop(columns=["MEDV"])
+    y = data["MEDV"]
+
+    # 80% per entrenar, 20% per comprovar
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42
+    )
+    return X_train, X_test, y_train, y_test
 
 
-def perform_random_forest_regression(X_train, y_train) -> RandomForestRegressor:
-    # Write here your code
-    pass
+def perform_random_forest_regression(X_train,
+                                     y_train) -> RandomForestRegressor:
+    # Un bosc de 100 arbres de decisió; random_state fa que
+    # el resultat sigui sempre el mateix
+    model = RandomForestRegressor(n_estimators=100, random_state=42)
+    model.fit(X_train, y_train)
+    return model
 
 
-def evaluate_regression_model(model, X_test, y_test) -> Tuple[float, float]:
-    # Write here your code
-    pass
+def evaluate_regression_model(model, X_test,
+                              y_test) -> Tuple[float, float]:
+    y_pred = model.predict(X_test)
+
+    # R²: quina part de la variació dels preus explica el model
+    r_squared = r2_score(y_test, y_pred)
+    # RMSE: error mitjà de les prediccions, en milers de dòlars
+    rmse = np.sqrt(mean_squared_error(y_test, y_pred))
+
+    return float(r_squared), float(rmse)
+
+
+if __name__ == "__main__":
+    current_dir = Path(__file__).parent
+    file_path = current_dir / "data/housing.csv"
+
+    X_train, X_test, y_train, y_test = prepare_data_for_regression(file_path)
+    model = perform_random_forest_regression(X_train, y_train)
+    r_squared, rmse = evaluate_regression_model(model, X_test, y_test)
+    print(f"R^2 del modelo: {r_squared}, RMSE: {rmse}")
 
 
 # Para probar el código, debes descomentar las siguientes líneas:
