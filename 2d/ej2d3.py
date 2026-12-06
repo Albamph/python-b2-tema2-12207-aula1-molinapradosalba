@@ -39,20 +39,63 @@ import matplotlib.pyplot as plt
 def perform_linear_regression(
     data: pd.DataFrame, variable_1: str, variable_2: str
 ) -> Tuple[float, float, float, float, float]:
-    # Write here your code
-    pass
+    # linregress calcula la recta que millor s'ajusta als punts
+    result = linregress(data[variable_1], data[variable_2])
+
+    # Retornem els cinc valors com a float normals de Python
+    return (
+        float(result.slope),       # pendent
+        float(result.intercept),   # ordenada a l'origen
+        float(result.rvalue),      # coeficient de correlació r
+        float(result.pvalue),      # valor p
+        float(result.stderr),      # error estàndard del pendent
+    )
 
 
-def plot_regression_line(
-    data: pd.DataFrame,
-    variable_1: str,
-    variable_2: str,
-    slope: float,
-    intercept: float,
-    return_fig_ax_test=False,
-):
-    # Write here your code
-    pass
+def plot_regression_line(data: pd.DataFrame, variable_1: str,
+                         variable_2: str, slope: float, intercept: float,
+                         return_fig_ax_test=False):
+    fig, ax = plt.subplots(figsize=(8, 6))
+
+    # Punts de les dades
+    ax.scatter(data[variable_1], data[variable_2], alpha=0.5,
+               label="Data points")
+
+    # Recta de regressió: y = pendent * x + ordenada
+    x_values = np.linspace(data[variable_1].min(), data[variable_1].max(),
+                           100)
+    ax.plot(x_values, slope * x_values + intercept, color="red",
+            label="Regression line")
+
+    ax.set_title(f"Linear Regression between {variable_1} and {variable_2}")
+    ax.set_xlabel(variable_1)
+    ax.set_ylabel(variable_2)
+    ax.legend()
+
+    # En mode test no obrim la finestra del gràfic
+    if not return_fig_ax_test:
+        plt.show()
+    return fig, ax
+
+
+if __name__ == "__main__":
+    current_dir = Path(__file__).parent
+    data = pd.read_csv(current_dir / "data/housing.csv", skiprows=14)
+
+    variable_1 = "RM"
+    variable_2 = "MEDV"
+    slope, intercept, r_value, p_value, std_err = perform_linear_regression(
+        data, variable_1, variable_2
+    )
+    print(f"Análisis de Regresión Lineal entre {variable_1} y {variable_2}:")
+    print(f"Pendiente: {slope}")
+    print(f"Intercepto: {intercept}")
+    print(f"Valor r: {r_value}")
+    print(f"Valor p: {p_value}")
+    print(f"Error estándar: {std_err}")
+
+    fig, ax = plot_regression_line(data, variable_1, variable_2,
+                                   slope, intercept)
 
 
 # Para probar el código, descomenta este código
