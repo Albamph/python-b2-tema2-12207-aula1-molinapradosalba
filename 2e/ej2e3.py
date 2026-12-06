@@ -45,16 +45,49 @@ from sklearn.datasets import load_iris
 
 
 def data_processing(
-    data, feature_names, target=None, target_names=None, target_feature_name="species"
-):
-    # Write here your code
-    pass
+    data: np.ndarray,
+    feature_names: List[str],
+    target: Optional[np.ndarray] = None,
+    target_names: Optional[List[str]] = None,
+    target_feature_name: str = "species",
+) -> pd.DataFrame:
+    # Taula amb les mesures, cada columna amb el seu nom
+    df = pd.DataFrame(data, columns=feature_names)
+
+    # Si ens donen les classes, afegim la columna de l'espècie
+    if target is not None:
+        if target_names is not None:
+            # Convertim els números (0, 1, 2) en noms
+            # (setosa, versicolor, virginica)
+            df[target_feature_name] = [target_names[i] for i in target]
+        else:
+            df[target_feature_name] = target
+    return df
 
 
-def pairplot_graphic( df: pd.DataFrame, columns: Optional[List[str]] = None, 
-                     **viz_params: Dict[str, str]) -> sns.PairGrid:
-    # Write here your code
-    pass
+def pairplot_graphic(
+    df: pd.DataFrame,
+    columns: Optional[List[str]] = None,
+    **viz_params: Dict[str, str],
+) -> sns.PairGrid:
+    # vars=columns: si és None, Seaborn fa servir totes les columnes
+    # numèriques; si és una llista, només aquestes. La columna 'species'
+    # es manté al DataFrame perquè 'hue' la pugui fer servir.
+    # **viz_params passa tots els paràmetres extra (hue, palette...)
+    return sns.pairplot(df, vars=columns, **viz_params)
+
+
+if __name__ == "__main__":
+    iris = load_iris()
+    df_iris = data_processing(iris.data, iris.feature_names, iris.target,
+                              iris.target_names)
+
+    viz_params = {"hue": "species", "diag_kind": "kde", "kind": "scatter",
+                  "palette": "husl", "corner": True}
+    columns_to_visualize = None
+    plot = pairplot_graphic(df_iris, columns=columns_to_visualize,
+                            **viz_params)
+    plt.show()
 
 
 # Para probar el código, descomenta las siguientes líneas
