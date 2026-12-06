@@ -37,15 +37,59 @@ from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
 
+# Color de cada espècie (0, 1, 2 de la columna 'target')
+diccionario_colores = {0: "green", 1: "red", 2: "blue"}
+
 
 def plot_area_graph(df, column_name, ax=None):
-    # Write here your code
-    pass
+    # Si no ens donen uns eixos, en creem uns de nous
+    if ax is None:
+        fig, ax = plt.subplots()
+    else:
+        fig = ax.figure
+
+    # Una àrea per a cada espècie, amb el seu color
+    for target, color in diccionario_colores.items():
+        species = df[df["target"] == target]
+        ax.fill_between(species.index, species[column_name], color=color,
+                        alpha=0.5, label=f"Species {target}")
+
+    ax.set_xlabel("Index")
+    ax.set_ylabel(column_name)
+    ax.set_title(f"Area Graph of {column_name}")
+    ax.legend()
+    return fig, ax
 
 
 def plot_scatter_graph(df, column_name_x, column_name_y, ax=None):
-    # Write here your code
-    pass
+    if ax is None:
+        fig, ax = plt.subplots()
+    else:
+        fig = ax.figure
+
+    # Els punts de cada espècie, amb el seu color
+    for target, color in diccionario_colores.items():
+        species = df[df["target"] == target]
+        ax.scatter(species[column_name_x], species[column_name_y],
+                   color=color, label=f"Species {target}")
+
+    ax.set_xlabel(column_name_x)
+    ax.set_ylabel(column_name_y)
+    ax.set_title(f"Scatter Plot of {column_name_x} vs {column_name_y}")
+    ax.legend()
+    return fig, ax
+
+
+if __name__ == "__main__":
+    file_path = Path(__file__).parent / "data/iris_dataset.csv"
+    dataframe = pd.read_csv(file_path)
+
+    fig, axs = plt.subplots(1, 2, figsize=(12, 6))
+    plot_area_graph(dataframe, "petal length (cm)", ax=axs[0])
+    plot_scatter_graph(dataframe, "sepal length (cm)", "sepal width (cm)",
+                       ax=axs[1])
+    plt.tight_layout()
+    plt.show()
 
 
 # Para probar el código, descomenta las siguientes líneas
