@@ -25,8 +25,25 @@ import typing as t
 def create_and_modify_meshgrid(
     start: int, end: int, step: int
 ) -> t.Tuple[np.ndarray, np.ndarray]:
-    # Write here your code
-    pass
+    # Creem els valors dels eixos x i y.
+    # np.arange no inclou el final, per això sumem 'step' a 'end'
+    # (així, de -5 a 5 obtenim -5, -4, ..., 4, 5)
+    x = np.arange(start, end + step, step)
+    y = np.arange(start, end + step, step)
+
+    # meshgrid crea la graella: X té les coordenades x de cada punt
+    # i Y les coordenades y
+    X, Y = np.meshgrid(x, y)
+
+    # Substituïm tota la fila 0 de X pel valor 99
+    X[0, :] = 99
+
+    return X, Y
+
+
+if __name__ == "__main__":
+    X, Y = create_and_modify_meshgrid(-5, 5, 1)
+    print(X)
 
 
 # Para probar tu código, puedes usar los siguientes parámetros:
