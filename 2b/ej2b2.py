@@ -39,23 +39,53 @@ Salida esperada:
     Un DataFrame de Pandas para cada función.
 """
 
+import json
 import pandas as pd
 import typing as t
 from pathlib import Path
 
 
 def read_json_basic(file_path: str) -> pd.DataFrame:
-    # Write here your code
-    pass
+    # Lectura simple: pandas endevina l'estructura del JSON
+    return pd.read_json(file_path)
 
 
 def read_json_with_orientation(file_path: str, orient: str) -> pd.DataFrame:
-    # Write here your code
-    pass
+    # 'orient' diu com està organitzat el JSON:
+    # 'records' = llista de files [{col: valor}, ...]
+    # 'table'   = format amb 'schema' (tipus de columnes) i 'data'
+    return pd.read_json(file_path, orient=orient)
 
-def read_json_and_normalize(file_path: str, record_path: t.List[str]) -> pd.DataFrame:
-    # Write here your code
-    pass
+
+def read_json_and_normalize(file_path: str,
+                            record_path: t.List[str]) -> pd.DataFrame:
+    # Primer carreguem el JSON com a diccionari de Python
+    with open(file_path, encoding="utf-8") as file:
+        data = json.load(file)
+
+    return pd.json_normalize(data, record_path=record_path)
+
+
+if __name__ == "__main__":
+    data_dir = Path(__file__).parent / "data" / "ej2b2"
+
+    df_basic = read_json_basic(data_dir / "ramen-ratings.json")
+    print(df_basic.head())
+
+    df_records = read_json_with_orientation(
+        data_dir / "ramen-ratings-records.json", orient="records"
+    )
+    print(df_records.head())
+
+    df_table = read_json_with_orientation(
+        data_dir / "ramen-ratings-table.json", orient="table"
+    )
+    print(df_table.head())
+
+    df_nested = read_json_and_normalize(
+        data_dir / "ramen-ratings-nested.json", record_path=["data"]
+    )
+    print(df_nested.head())
 
 # Para probar el código, descomenta las siguientes líneas
 # current_dir = Path(__file__).parent
