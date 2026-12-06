@@ -48,16 +48,42 @@ import typing as t
 
 
 def create_matrices() -> t.Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    # Write here your code
-    pass
+    # Matriu de zeros de 3 files i 3 columnes
+    zeros_matrix = np.zeros((3, 3))
+    # Matriu de uns de 2 files i 4 columnes
+    ones_matrix = np.ones((2, 4))
+    # Matriu identitat 4x4 (uns a la diagonal principal, zeros a la resta)
+    identity_matrix = np.eye(4)
+    return zeros_matrix, ones_matrix, identity_matrix
 
 
 def manipulate_matrices(
-    zeros_matrix: np.ndarray, ones_matrix: np.ndarray, identity_matrix: np.ndarray
+    zeros_matrix: np.ndarray,
+    ones_matrix: np.ndarray,
+    identity_matrix: np.ndarray
 ) -> t.Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    # Write here your code
-    pass
+    # Fila 2, columna 2 (comptant des de 1) = índex [1, 1]
+    zeros_matrix[1, 1] = 5
 
+    # Tercera columna = índex 2; ':' vol dir "totes les files"
+    ones_matrix[:, 2] = 3
+
+    # Diagonal secundària: (0,3), (1,2), (2,1), (3,0)
+    # La columna és sempre 3 - fila
+    for i in range(4):
+        identity_matrix[i, 3 - i] = 2
+
+    return zeros_matrix, ones_matrix, identity_matrix
+
+
+if __name__ == "__main__":
+    zeros, ones, identity = create_matrices()
+    zeros, ones, identity = manipulate_matrices(zeros, ones, identity)
+    print(zeros)
+    print("*" * 50)
+    print(ones)
+    print("*" * 50)
+    print(identity)
 
 # Para probar el código:
 # zeros_matrix, ones_matrix, identity_matrix = create_matrices()
