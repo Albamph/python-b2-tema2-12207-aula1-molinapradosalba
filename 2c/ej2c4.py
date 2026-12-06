@@ -34,12 +34,42 @@ import pandas as pd
 
 
 def group_and_aggregate(df, group_columns, agg_dict):
-    # Write here your code
-    pass
+    # groupby agrupa les files que comparteixen els mateixos valors
+    # a group_columns; agg aplica a cada columna els càlculs indicats
+    # al diccionari, p. ex. {"Price": ["mean", "sum"]}
+    return df.groupby(group_columns).agg(agg_dict)
+
 
 def standardize_column_by_group(df, group_columns, column_to_standardize):
-    # Write here your code
-    pass
+    # Agrupem i ens quedem amb la columna que volem estandarditzar
+    grouped = df.groupby(group_columns)[column_to_standardize]
+
+    # transform retorna la mitjana i la desviació del grup de cada fila,
+    # amb la mateixa longitud que el DataFrame original
+    group_mean = grouped.transform("mean")
+    group_std = grouped.transform("std")
+
+    # Puntuació z: (valor - mitjana del grup) / desviació del grup
+    new_column = f"{column_to_standardize}_Standardized"
+    df[new_column] = (df[column_to_standardize] - group_mean) / group_std
+    return df
+
+
+if __name__ == "__main__":
+    file_path = Path(__file__).parent / "data/products.csv"
+    df = pd.read_csv(file_path)
+
+    aggregated = group_and_aggregate(
+        df,
+        ["Category", "Brand"],
+        {"Price": ["min", "max", "sum"], "Rating": ["mean"]},
+    )
+    print(aggregated)
+
+    df_standardized = standardize_column_by_group(
+        df, ["Category", "Brand"], "Rating"
+    )
+    print(df_standardized.head())
 
 
 # Para probar el código, descomenta las siguientes líneas y asegúrate de que el path al archivo sea correcto
