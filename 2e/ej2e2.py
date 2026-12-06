@@ -61,23 +61,81 @@ from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
 
 
 def create_meshgrid(X, resolution=0.02):
-    # Write here your code
-    pass
+    # Límits de cada eix, amb 1 unitat de marge per cada costat
+    x1_min, x1_max = X[:, 0].min() - 1, X[:, 0].max() + 1
+    x2_min, x2_max = X[:, 1].min() - 1, X[:, 1].max() + 1
+
+    # Graella de punts separats per 'resolution'
+    xx1, xx2 = np.meshgrid(
+        np.arange(x1_min, x1_max, resolution),
+        np.arange(x2_min, x2_max, resolution),
+    )
+    return xx1, xx2
 
 
 def plot_decision_boundaries(ax, X, y, classifier, resolution=0.02):
-    # Write here your code
-    pass
+    # Un color per a cada classe
+    colors = ("red", "blue", "lightgreen")
+    cmap = ListedColormap(colors[:len(np.unique(y))])
+
+    # Preguntem al classificador quina classe prediu per a cada
+    # punt de la graella
+    xx1, xx2 = create_meshgrid(X, resolution)
+    grid_points = np.array([xx1.ravel(), xx2.ravel()]).T
+    Z = classifier.predict(grid_points).reshape(xx1.shape)
+
+    # Pintem les zones de cada classe
+    ax.contourf(xx1, xx2, Z, alpha=0.3, cmap=cmap)
+
+    # Dibuixem les flors reals a sobre, amb el color de la seva classe
+    for index, label in enumerate(np.unique(y)):
+        ax.scatter(X[y == label, 0], X[y == label, 1], color=colors[index],
+                   edgecolor="black", label=f"Class {label}")
+
+    ax.set_xlim(xx1.min(), xx1.max())
+    ax.set_ylim(xx2.min(), xx2.max())
+    ax.set_title("Decision Boundaries")
+    ax.legend()
+    return ax
 
 
 def plot_confusion_matrix(ax, y_true, y_pred, classes):
-    # Write here your code
-    pass
+    # Taula de prediccions: files = classe real, columnes = classe predita
+    matrix = confusion_matrix(y_true, y_pred)
+    display = ConfusionMatrixDisplay(confusion_matrix=matrix,
+                                     display_labels=classes)
+    display.plot(ax=ax, cmap="Blues")
+    ax.set_title("Confusion Matrix")
+    return ax
 
 
 def train_and_visualize(X, y):
-    # Write here your code
-    pass
+    # 70% per entrenar, 30% per comprovar; stratify manté la mateixa
+    # proporció de cada espècie als dos conjunts
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.3, random_state=42, stratify=y
+    )
+
+    # k-NN: classifica cada flor segons els seus 5 veïns més propers
+    classifier = KNeighborsClassifier(n_neighbors=5, weights="uniform",
+                                      metric="minkowski")
+    classifier.fit(X_train, y_train)
+    return X_train, X_test, y_train, y_test, classifier
+
+
+if __name__ == "__main__":
+    iris = datasets.load_iris()
+    X = iris.data[:, :2]
+    y = iris.target
+
+    X_train, X_test, y_train, y_test, classifier = train_and_visualize(X, y)
+
+    fig, axs = plt.subplots(1, 2, figsize=(12, 5))
+    plot_decision_boundaries(axs[0], X_train, y_train, classifier)
+    plot_confusion_matrix(axs[1], y_test, classifier.predict(X_test),
+                          classes=iris.target_names)
+    plt.tight_layout()
+    plt.show()
 
 
 # Para probar el código, descomenta las siguientes líneas
