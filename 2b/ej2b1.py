@@ -42,22 +42,59 @@ from pathlib import Path
 
 
 def read_csv_basic(file_path: str) -> pd.DataFrame:
-    # Write here your code
-    pass
+    # Lectura normal: primera fila = noms de columnes, separador = coma
+    return pd.read_csv(file_path)
+
 
 def read_csv_header_issue(file_path: str, header_row: int) -> pd.DataFrame:
-    # Write here your code
-    pass
+    # 'header' indica a quina fila (comptant des de 0) hi ha els noms
+    # de les columnes; les files d'abans s'ignoren
+    return pd.read_csv(file_path, header=header_row)
 
-def read_csv_multi_index(file_path: str, index_cols: t.List[str]) -> pd.DataFrame:
-    # Write here your code
-    pass
 
-def read_csv_custom_separator(
-    file_path: str, separator: str, decimal: str
-) -> pd.DataFrame:
-    # Write here your code
-    pass
+def read_csv_multi_index(file_path: str,
+                         index_cols: t.List[str]) -> pd.DataFrame:
+    # 'index_col' amb una llista de columnes crea un índex múltiple
+    return pd.read_csv(file_path, index_col=index_cols)
+
+
+def read_csv_custom_separator(file_path: str, separator: str,
+                              decimal: str) -> pd.DataFrame:
+    # 'sep' = separador de columnes; 'decimal' = caràcter decimal
+    df = pd.read_csv(file_path, sep=separator, decimal=decimal)
+
+    # Com que 'Stars' té valors de text ("Unrated"), pandas la llegeix
+    # com a text: canviem la coma decimal per un punt i la convertim
+    # a número. El que no sigui un número es converteix en NaN
+    stars_text = df["Stars"].astype(str).str.replace(
+        decimal, ".", regex=False
+    )
+    df["Stars"] = pd.to_numeric(stars_text, errors="coerce")
+    return df
+
+
+if __name__ == "__main__":
+    data_dir = Path(__file__).parent / "data" / "ej2b1"
+
+    df_basic = read_csv_basic(data_dir / "ramen-ratings.csv")
+    print(df_basic.head())
+
+    df_header = read_csv_header_issue(
+        data_dir / "ramen_ratings_with_header_issue.csv", header_row=3
+    )
+    print(df_header.head())
+
+    df_multi = read_csv_multi_index(
+        data_dir / "ramen_ratings_multi_index.csv",
+        index_cols=["Brand", "Style"]
+    )
+    print(df_multi.head())
+
+    df_sep = read_csv_custom_separator(
+        data_dir / "ramen_ratings_decimal_comma.csv",
+        separator=";", decimal=","
+    )
+    print(df_sep.head())
 
 
 # Para probar el código, descomenta las siguientes líneas
