@@ -36,12 +36,28 @@ import pandas as pd
 from scipy import stats
 
 
-def calculate_pearson_correlation(
-    file_path: str, var1: str, var2: str
-) -> (float, float):
-    # Write here your code
-    pass
+def calculate_pearson_correlation(file_path: str, var1: str,
+                                  var2: str) -> (float, float):
+    # Saltem les 14 primeres línies (descripcions de les columnes)
+    df = pd.read_csv(file_path, skiprows=14)
 
+    # pearsonr retorna dues coses: el coeficient de correlació
+    # i el valor p (si la relació és estadísticament significativa)
+    correlation, p_value = stats.pearsonr(df[var1], df[var2])
+    return float(correlation), float(p_value)
+
+
+if __name__ == "__main__":
+    current_dir = Path(__file__).parent
+    housing_csv_path = current_dir / "data/housing.csv"
+
+    variable_1 = "MEDV"
+    variable_2 = "RM"
+    correlation, p_value = calculate_pearson_correlation(
+        housing_csv_path, variable_1, variable_2
+    )
+    print(f"Columnas comparadas: {variable_1} y {variable_2}")
+    print(f"Correlación de Pearson: {correlation}, Valor p: {p_value}")
 
 # Para probar el código, descomenta las siguientes líneas
 # if __name__ == "__main__":
